@@ -21,15 +21,18 @@ class Document(Base):
     stored_filename = Column(String(255), nullable=False)
     file_type = Column(String(50), nullable=False)
     file_size_bytes = Column(Integer, nullable=False)
+    file_hash = Column(String(64), unique=True, nullable=True)  # SHA-256 for deduplication
     doc_type = Column(String(100))
     status = Column(Enum(ProcessingStatus), default=ProcessingStatus.QUEUED, index=True)
     result = Column(JSON)
     error_message = Column(String(500))
     processing_time_ms = Column(Integer)
+    confidence_score = Column(Integer, nullable=True)  # Average confidence 0-100
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=False)
     
     __table_args__ = (
         Index("idx_document_user_created", "user_id", "created_at"),
         Index("idx_document_status", "status"),
+        Index("idx_document_file_hash", "file_hash"),
     )

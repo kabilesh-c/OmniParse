@@ -5,7 +5,7 @@ from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 from contextlib import asynccontextmanager
 
-from app.api.routes import auth, health
+from app.api.routes import auth, health, documents
 from app.core.config import settings
 from app.core.database import engine, Base
 from app.core.middleware import LoggingMiddleware
@@ -47,6 +47,7 @@ app.add_middleware(LoggingMiddleware)
 # Routes
 app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
 app.include_router(health.router, prefix="/api", tags=["Health"])
+app.include_router(documents.router, tags=["Documents"])
 
 @app.get("/")
 async def root():

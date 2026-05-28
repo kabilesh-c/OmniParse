@@ -11,3 +11,30 @@ pytest==7.4.3
 pytest-asyncio==0.21.1
 httpx==0.25.2
 slowapi==0.1.9
+
+# Phase 2: OCR Engines
+paddleocr==2.8.1
+easyocr==1.7.1
+opencv-python-headless==4.8.1.78
+Pillow==10.1.0
+PyMuPDF==1.23.8
+
+# Phase 2: PDF Processing
+pdf2image==1.16.3
+
+# Phase 2: LLM APIs
+groq==0.4.1
+google-generativeai==0.3.0
+
+# Phase 2: Redis for Job Queue
+redis==5.0.1
+
+# Phase 2: Async utilities
+aiofiles==23.2.1
+
+# Phase 2: MIME type detection
+python-magic==0.4.27
+
+# Phase 2: Image processing
+numpy==1.24.3
+
