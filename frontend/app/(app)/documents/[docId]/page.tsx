@@ -2,9 +2,8 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ChevronDown, Download, RotateCw, Eye, EyeOff, FileText } from 'lucide-react';
+import { ChevronDown, Download, RotateCw, FileText } from 'lucide-react';
 import { DashboardLayout } from '@/components/layout';
-import Link from 'next/link';
 
 const sampleResult = {
   docId: 'doc_123456',

@@ -4,7 +4,6 @@ import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Cloud, X, AlertCircle } from 'lucide-react';
 import { DashboardLayout } from '@/components/layout';
-import Link from 'next/link';
 
 export default function UploadPage() {
   const [dragActive, setDragActive] = useState(false);
