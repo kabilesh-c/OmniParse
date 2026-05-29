@@ -8,6 +8,60 @@
 
 ### Q1: Complete folder structure
 ```
+OmniParse/
+├── backend/
+│   ├── app/
+│   │   ├── api/
+│   │   │   └── routes/
+│   │   │       └── documents.py          ✅ BUILT
+│   │   ├── core/
+│   │   │   ├── config.py
+│   │   │   ├── database.py
+│   │   │   ├── security.py
+│   │   │   └── redis_client.py           ✅ BUILT
+│   │   ├── models/
+│   │   │   ├── document.py
+│   │   │   └── user.py
+│   │   ├── schemas/
+│   │   │   └── document.py               ✅ BUILT
+│   │   ├── services/
+│   │   │   ├── preprocessing/            ✅ BUILT
+│   │   │   ├── ocr/                      ✅ BUILT
+│   │   │   ├── llm/                      ✅ BUILT
+│   │   │   ├── pipeline.py               ✅ BUILT
+│   │   │   ├── classifier.py             ✅ BUILT
+│   │   │   ├── confidence.py             ✅ BUILT
+│   │   ├── main.py
+│   ├── requirements.txt
+│   ├── Dockerfile
+├── frontend/
+│   ├── app/
+│   │   ├── (app)/
+│   │   │   ├── dashboard/
+│   │   │   │   ├── page.tsx              ✅ BUILT
+│   │   │   │   ├── upload/
+│   │   │   │   │   └── page.tsx          ✅ BUILT
+│   │   │   │   └── processing/
+│   │   │   │       └── page.tsx          ✅ BUILT
+│   │   │   ├── documents/
+│   │   │   │   ├── page.tsx              ✅ BUILT
+│   │   │   │   └── [docId]/
+│   │   │   │       └── page.tsx          ✅ BUILT
+│   │   ├── globals.css
+│   │   └── layout.tsx
+│   ├── components/
+│   │   ├── layout/                       ✅ BUILT
+│   │   └── dashboard/                    ✅ BUILT
+│   ├── hooks/                            ✅ BUILT
+│   ├── types/                            ✅ BUILT
+│   ├── package.json
+│   └── Dockerfile
+├── docker-compose.yml                    ✅ EXISTS
+├── .env.example                          ✅ EXISTS
+├── PHASE2_BACKEND_COMPLETE.md
+├── PHASE2_COMPLETE.md
+└── README.md
+
 ✅ BUILT - See project structure in main README
 Backend: 7 services, 5 endpoints, full models + schemas
 Frontend: 6 screens, 11 components, 4 hooks, complete types
@@ -18,6 +72,45 @@ Deployment: Docker-compose with 3 services (frontend, backend, postgres)
 
 ### Q2: requirements.txt
 ```
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-dotenv==1.0.0
+pydantic-settings==2.1.0
+sqlalchemy==2.0.23
+alembic==1.13.0
+asyncpg==0.29.0
+passlib[bcrypt]==1.7.4
+python-jose[cryptography]==3.3.0
+pytest==7.4.3
+pytest-asyncio==0.21.1
+httpx==0.25.2
+slowapi==0.1.9
+
+# Phase 2: OCR Engines
+paddleocr==2.8.1
+easyocr==1.7.1
+opencv-python-headless==4.8.1.78
+Pillow==10.1.0
+PyMuPDF==1.23.8
+
+# Phase 2: PDF Processing
+pdf2image==1.16.3
+
+# Phase 2: LLM APIs
+groq==0.4.1
+google-generativeai==0.3.0
+
+# Phase 2: Redis for Job Queue
+redis==5.0.1
+
+# Phase 2: Async utilities
+aiofiles==23.2.1
+
+# Phase 2: MIME type detection
+python-magic==0.4.27
+
+# Phase 2: Image processing
+numpy==1.24.3
 ✅ PRESENT - 30+ dependencies including:
 - fastapi, uvicorn, sqlalchemy, asyncpg (backend)
 - paddleocr, easyocr, opencv (OCR)

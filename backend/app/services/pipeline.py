@@ -4,6 +4,7 @@ import json
 import time
 import logging
 from typing import Optional
+from pathlib import Path
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
@@ -15,6 +16,7 @@ from app.services.ocr.merger import merge_ocr_results
 from app.services.classifier import classify_document
 from app.services.llm.extractor import extract_with_llm
 from app.services.confidence import calculate_confidence
+from app.services.masking import mask_sensitive_fields
 from app.models.document import Document
 from app.core.database import get_async_session
 
@@ -57,6 +59,7 @@ async def run_pipeline(
     """Full document processing pipeline"""
     start_time = time.time()
     db_session = None
+    file_path_obj = Path(file_path)
     
     try:
         db_session = AsyncSession(bind=await get_async_session())
@@ -112,8 +115,9 @@ async def run_pipeline(
         
         # ────────────── CLASSIFY DOCUMENT ──────────────
         logger.info(f"Classifying document for job {job_id}")
-        doc_type = await classify_document(combined_text)
-        logger.info(f"Document classified as: {doc_type}")
+        doc_type, doc_confidence = await classify_document(combined_text)
+        logger.info(f"Document classified as: {doc_type} (confidence: {doc_confidence:.1f}%)")
+
         
         # ────────────── STAGE: LLM EXTRACTION ──────────────
         logger.info(f"Starting LLM extraction for job {job_id}")
@@ -130,6 +134,8 @@ async def run_pipeline(
         )
         
         await update_stage(job_id, "extracting", "complete")
+        # Set TTL on LLM chunks to 1 hour (they've been consumed by SSE)
+        await redis_client.expire(f"llm_chunks:{job_id}", 3600)
         logger.info(f"LLM extraction complete")
         
         # ────────────── STAGE: CONFIDENCE SCORING ──────────────
@@ -159,6 +165,9 @@ async def run_pipeline(
             "engines_used": ["paddleocr", "easyocr"],
             "llm_model": extracted_data.get("_meta", {}).get("model", "groq-llama"),
         }
+        
+        # Apply sensitive field masking BEFORE any storage
+        final_result = mask_sensitive_fields(final_result)
         
         # ────────────── CACHE RESULT ──────────────
         # Cache by file hash (for deduplication)
@@ -225,5 +234,14 @@ async def run_pipeline(
                 logger.error(f"Failed to update document status: {db_error}")
     
     finally:
+        # Always cleanup temp file regardless of success or failure
+        try:
+            if file_path_obj.exists():
+                file_path_obj.unlink()
+                logger.info(f"Cleaned up temp file: {file_path}")
+        except Exception as cleanup_error:
+            logger.warning(f"Failed to clean up {file_path}: {cleanup_error}")
+        
+        # Close database session
         if db_session:
             await db_session.close()

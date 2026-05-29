@@ -7,8 +7,10 @@ from typing import Optional
 from pathlib import Path
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
-from fastapi import APIRouter, UploadFile, File, Depends, HTTPException, BackgroundTasks
+from fastapi import APIRouter, UploadFile, File, Depends, HTTPException, BackgroundTasks, Request
 from fastapi.responses import StreamingResponse
+from slowapi import Limiter
+from slowapi.util import get_remote_address
 
 from app.core.database import get_db, AsyncSession as DB
 from app.core.config import settings
@@ -23,6 +25,8 @@ from app.schemas.document import (
 from app.services.pipeline import run_pipeline
 import hashlib
 import magic
+
+limiter = Limiter(key_func=get_remote_address)
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/documents", tags=["documents"])
@@ -47,7 +51,9 @@ def compute_file_hash(file_content: bytes) -> str:
 
 
 @router.post("/upload", response_model=UploadResponse)
+@limiter.limit("20/hour")
 async def upload_document(
+    request: Request,
     file: UploadFile = File(...),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -203,39 +209,51 @@ async def stream_pipeline(
         raise HTTPException(status_code=404, detail="Document not found")
     
     async def event_generator():
-        last_chunk_count = 0
+        import time
+        start_time = time.time()
+        MAX_DURATION = 300  # 5 minutes hard timeout
+        last_sent_state = None
         
         while True:
             try:
+                # Check timeout
+                elapsed = time.time() - start_time
+                if elapsed > MAX_DURATION:
+                    yield f"event: timeout\ndata: {json.dumps({'error': 'Processing timed out after 5 minutes', 'elapsed': int(elapsed)})}\n\n"
+                    break
+                
                 # Fetch job state
                 job_state_raw = await redis_client.get(f"job:{job_id}")
                 
                 if not job_state_raw:
-                    yield f"data: {json.dumps({'status': 'complete', 'message': 'Processing finished'})}\n\n"
+                    yield f"event: error\ndata: {json.dumps({'error': 'Job not found'})}\n\n"
                     break
                 
                 job_state = json.loads(job_state_raw)
                 
-                # Send stage updates
-                yield f"data: {json.dumps({'type': 'stage_update', 'data': job_state})}\n\n"
+                # Only emit if state actually changed
+                if job_state != last_sent_state:
+                    last_sent_state = job_state
+                    yield f"event: stage_update\ndata: {json.dumps(job_state)}\n\n"
                 
-                # Check for LLM chunks
-                llm_chunks = await redis_client.lrange(f"llm_chunks:{job_id}", last_chunk_count, -1)
-                if llm_chunks:
-                    for chunk in llm_chunks:
-                        yield f"data: {json.dumps({'type': 'llm_chunk', 'data': chunk})}\n\n"
-                    last_chunk_count += len(llm_chunks)
+                # Emit LLM chunks if in extracting stage
+                chunks = await redis_client.lrange(f"llm_chunks:{job_id}", 0, -1)
+                if chunks:
+                    for chunk in chunks:
+                        yield f"event: llm_chunk\ndata: {json.dumps({'chunk': chunk})}\n\n"
+                    # Delete chunks after sending so they're not re-sent
+                    await redis_client.delete(f"llm_chunks:{job_id}")
                 
-                # Check if done
+                # Check completion
                 if job_state.get("status") == "done":
-                    # Fetch final result
                     result_raw = await redis_client.get(f"result:{job_id}")
                     if result_raw:
-                        result = json.loads(result_raw)
-                        yield f"data: {json.dumps({'type': 'result', 'data': result})}\n\n"
+                        yield f"event: complete\ndata: {json.dumps({'status': 'DONE', 'result': json.loads(result_raw)})}\n\n"
+                    else:
+                        yield f"event: complete\ndata: {json.dumps({'status': 'DONE'})}\n\n"
                     break
                 elif job_state.get("status") == "failed":
-                    yield f"data: {json.dumps({'type': 'error', 'data': job_state.get('error')})}\n\n"
+                    yield f"event: error\ndata: {json.dumps({'error': job_state.get('error', 'Processing failed')})}\n\n"
                     break
                 
                 await asyncio.sleep(0.5)  # Poll every 500ms
@@ -243,16 +261,19 @@ async def stream_pipeline(
             except asyncio.CancelledError:
                 break
             except Exception as e:
-                logger.error(f"SSE error: {e}")
-                yield f"data: {json.dumps({'type': 'error', 'data': str(e)})}\n\n"
+                logger.error(f"SSE error: {e}", exc_info=True)
+                yield f"event: error\ndata: {json.dumps({'error': str(e)})}\n\n"
                 break
     
     return StreamingResponse(
         event_generator(),
         media_type="text/event-stream",
         headers={
-            "Cache-Control": "no-cache",
+            "Cache-Control": "no-cache, no-transform",
+            "Connection": "keep-alive",
             "X-Accel-Buffering": "no",
+            "Access-Control-Allow-Origin": "*",
+            "Transfer-Encoding": "chunked",
         }
     )
 
@@ -363,3 +384,53 @@ async def list_documents(
         )
         for doc in docs
     ]
+
+
+@router.delete("/documents/{doc_id}", status_code=204)
+@limiter.limit("30/hour")
+async def delete_document(
+    request: Request,
+    doc_id: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Delete a document and its results. Only owner can delete."""
+    try:
+        doc_uuid = uuid.UUID(doc_id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid document ID format")
+    
+    stmt = select(Document).where(
+        Document.id == doc_uuid,
+        Document.user_id == current_user.id
+    )
+    result = await db.execute(stmt)
+    doc = result.scalar_one_or_none()
+    
+    if not doc:
+        raise HTTPException(status_code=404, detail="Document not found or access denied")
+    
+    # Delete file from disk
+    try:
+        file_path = Path(settings.UPLOAD_DIR) / doc.stored_filename
+        if file_path.exists():
+            file_path.unlink()
+            logger.info(f"Deleted file: {file_path}")
+    except Exception as e:
+        logger.error(f"Failed to delete file {doc.stored_filename}: {e}")
+    
+    # Delete Redis keys
+    try:
+        await redis_client.delete(f"job:{doc_id}")
+        await redis_client.delete(f"result:{doc_id}")
+        await redis_client.delete(f"llm_chunks:{doc_id}")
+        logger.info(f"Deleted Redis keys for document {doc_id}")
+    except Exception as e:
+        logger.error(f"Failed to delete Redis keys for {doc_id}: {e}")
+    
+    # Delete from DB
+    await db.delete(doc)
+    await db.commit()
+    logger.info(f"Document {doc_id} deleted by user {current_user.id}")
+    
+    return None
