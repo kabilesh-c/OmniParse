@@ -5,7 +5,6 @@ import Link from 'next/link'
 import { useInView } from '@/hooks/useScrollAnimation'
 import { useRef } from 'react'
 import { Check } from 'lucide-react'
-import { Button } from '@/components/ui/Button'
 
 export const Pricing: React.FC = () => {
   const ref = useRef(null)
@@ -15,12 +14,12 @@ export const Pricing: React.FC = () => {
     {
       name: 'Starter',
       price: '0',
-      subtitle: 'Perfect for individual use',
+      subtitle: 'Perfect for testing the waters',
       features: [
         '100 documents/month',
         'Basic extraction',
-        'JSON export',
-        'Email support',
+        'JSON & CSV export',
+        'Community support',
       ],
       highlighted: false,
     },
@@ -30,11 +29,11 @@ export const Pricing: React.FC = () => {
       subtitle: 'For teams and professionals',
       features: [
         'Unlimited documents',
-        'All WOW features',
+        'All AI & NLP features',
         'PDF report export',
         'Priority processing',
-        'Comparison mode',
-        'Priority support',
+        'Clause comparison mode',
+        'Priority email support',
       ],
       highlighted: true,
       badge: 'Most Popular',
@@ -46,9 +45,9 @@ export const Pricing: React.FC = () => {
       features: [
         'Everything in Pro',
         'API access',
-        'Custom models',
+        'Custom AI models',
         'SLA guarantee',
-        'Dedicated support',
+        'Dedicated onboarding',
         'Custom integrations',
       ],
       highlighted: false,
@@ -65,91 +64,89 @@ export const Pricing: React.FC = () => {
   }
 
   const itemVariants = {
-    hidden: { opacity: 0, scale: 0.96 },
+    hidden: { opacity: 0, scale: 0.95, y: 20 },
     visible: {
       opacity: 1,
       scale: 1,
+      y: 0,
       transition: { duration: 0.6 },
     },
   }
 
   return (
-    <section ref={ref} id="pricing" className="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
+    <section ref={ref} id="pricing" className="py-24 px-4 sm:px-6 lg:px-8 bg-slate-50 relative overflow-hidden">
+       {/* Decorative Background */}
+       <div className="absolute top-0 right-[-10%] w-[500px] h-[500px] rounded-full bg-blue-300/10 blur-[100px] mix-blend-multiply pointer-events-none" />
+
+      <div className="max-w-6xl mx-auto relative z-10">
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={inView ? { opacity: 1 } : {}}
+          initial={{ opacity: 0, y: 20 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
-          <h2 className="text-4xl md:text-5xl font-bold text-text-primary mb-4">
+          <h2 className="text-4xl md:text-[44px] font-bold text-slate-900 mb-6 tracking-tight">
             Simple, Transparent Pricing
           </h2>
-          <p className="text-lg text-text-secondary">
-            Choose the plan that fits your needs
+          <p className="text-lg text-slate-500 max-w-2xl mx-auto font-medium">
+            Start for free, upgrade when you need to process at scale.
           </p>
         </motion.div>
 
-        {/* Pricing Cards */}
         <motion.div
           variants={containerVariants}
           initial="hidden"
           animate={inView ? 'visible' : 'hidden'}
-          className="grid md:grid-cols-3 gap-8 lg:gap-6"
+          className="grid md:grid-cols-3 gap-8 items-center"
         >
           {plans.map((plan, index) => (
             <motion.div
               key={index}
               variants={itemVariants}
-              className={`rounded-2xl p-8 relative transition-transform ${
+              className={`rounded-3xl p-8 relative transition-all duration-300 hover:-translate-y-1 ${
                 plan.highlighted
-                  ? 'bg-gradient-to-br from-violet-primary to-cyan-accent md:scale-105'
-                  : 'bg-white border border-border-color'
+                  ? 'bg-slate-900 shadow-2xl md:scale-105 border border-slate-800'
+                  : 'bg-white border border-slate-200 shadow-sm'
               }`}
             >
-              {/* Badge */}
               {plan.badge && (
                 <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-                  <span className="bg-violet-primary text-white px-4 py-1 rounded-full text-sm font-semibold">
+                  <span className="bg-gradient-to-r from-blue-400 to-cyan-400 text-white px-4 py-1.5 rounded-full text-xs font-bold tracking-wide shadow-sm">
                     {plan.badge}
                   </span>
                 </div>
               )}
 
-              {/* Content */}
-              <div className={plan.highlighted ? 'text-white' : ''}>
-                {/* Title */}
+              <div className={plan.highlighted ? 'text-white' : 'text-slate-800'}>
                 <h3 className="text-2xl font-bold mb-2">{plan.name}</h3>
-                <p className={`text-sm mb-6 ${plan.highlighted ? 'text-white/80' : 'text-text-secondary'}`}>
+                <p className={`text-sm mb-6 font-medium ${plan.highlighted ? 'text-slate-400' : 'text-slate-500'}`}>
                   {plan.subtitle}
                 </p>
 
-                {/* Price */}
-                <div className="mb-8">
-                  <span className="text-5xl font-bold">${plan.price}</span>
-                  {plan.price !== '0' && <span className={plan.highlighted ? 'text-white/80' : 'text-text-secondary'}>/month</span>}
+                <div className="mb-8 flex items-baseline gap-1">
+                  <span className="text-5xl font-extrabold tracking-tight">${plan.price}</span>
+                  {plan.price !== '0' && <span className={`font-medium ${plan.highlighted ? 'text-slate-400' : 'text-slate-500'}`}>/month</span>}
                 </div>
 
-                {/* CTA Button */}
                 <Link href="/register" className="w-full block mb-8">
-                  <Button
-                    variant={plan.highlighted ? 'secondary' : 'primary'}
-                    size="lg"
-                    className="w-full"
+                  <button
+                    className={`w-full py-3.5 px-6 rounded-full font-semibold transition-all flex items-center justify-center gap-2 ${
+                       plan.highlighted
+                        ? 'bg-blue-400 hover:bg-blue-500 text-white shadow-[0_4px_14px_0_rgba(59,130,246,0.39)]'
+                        : 'bg-slate-100 hover:bg-slate-200 text-slate-800'
+                    }`}
                   >
                     Get Started
-                  </Button>
+                  </button>
                 </Link>
 
-                {/* Features */}
                 <div className="space-y-4">
                   {plan.features.map((feature, featureIndex) => (
                     <div key={featureIndex} className="flex items-start gap-3">
-                      <Check className={`w-5 h-5 flex-shrink-0 mt-0.5 ${
-                        plan.highlighted ? 'text-white' : 'text-violet-primary'
-                      }`} />
-                      <span className="text-sm">{feature}</span>
+                      <div className={`mt-1 p-0.5 rounded-full flex-shrink-0 ${plan.highlighted ? 'bg-slate-800 text-blue-400' : 'bg-slate-100 text-blue-500'}`}>
+                         <Check className="w-3.5 h-3.5" strokeWidth={3} />
+                      </div>
+                      <span className={`text-sm font-medium ${plan.highlighted ? 'text-slate-300' : 'text-slate-600'}`}>{feature}</span>
                     </div>
                   ))}
                 </div>

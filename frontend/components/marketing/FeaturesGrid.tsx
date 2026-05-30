@@ -3,91 +3,41 @@
 import { motion } from 'framer-motion'
 import { useInView } from '@/hooks/useScrollAnimation'
 import { useRef } from 'react'
-import {
-  Zap,
-  BarChart3,
-  Eye,
-  Lightbulb,
-  Files,
-  Download,
-} from 'lucide-react'
 
 export const FeaturesGrid: React.FC = () => {
   const ref = useRef(null)
   const inView = useInView(ref, { once: true })
 
-  const features = [
-    {
-      icon: Zap,
-      title: 'Dual OCR Engines',
-      description: 'Two engines run in parallel, best output wins',
-      color: 'text-violet-primary',
-    },
-    {
-      icon: BarChart3,
-      title: 'Confidence Scoring',
-      description: 'Per-field accuracy scores, color-coded',
-      color: 'text-cyan-accent',
-    },
-    {
-      icon: Eye,
-      title: 'Visual Heatmap',
-      description: 'See exactly where data was found on document',
-      color: 'text-violet-primary',
-    },
-    {
-      icon: Lightbulb,
-      title: 'AI Correction',
-      description: 'LLM suggests fixes for low-confidence fields',
-      color: 'text-cyan-accent',
-    },
-    {
-      icon: Files,
-      title: 'Multi-page PDFs',
-      description: 'Page-by-page extraction, merged output',
-      color: 'text-violet-primary',
-    },
-    {
-      icon: Download,
-      title: 'Export Suite',
-      description: 'Download as JSON, CSV, or formatted PDF report',
-      color: 'text-cyan-accent',
-    },
-  ]
-
   const containerVariants = {
     hidden: {},
     visible: {
-      transition: {
-        staggerChildren: 0.08,
-      },
+      transition: { staggerChildren: 0.1 },
     },
   }
 
   const itemVariants = {
     hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.6 },
-    },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
   }
 
   return (
-    <section ref={ref} id="features" className="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50">
-      <div className="max-w-7xl mx-auto">
+    <section ref={ref} id="features" className="py-24 px-4 sm:px-6 lg:px-8 bg-white overflow-hidden relative">
+      {/* Decorative background circle */}
+      <div className="absolute top-[20%] left-[-20%] w-[800px] h-[800px] rounded-full bg-slate-50 opacity-50 blur-[80px] mix-blend-multiply pointer-events-none" />
+
+      <div className="max-w-6xl mx-auto relative z-10">
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={inView ? { opacity: 1 } : {}}
+          initial={{ opacity: 0, y: 20 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
-          <h2 className="text-4xl md:text-5xl font-bold text-text-primary mb-4">
-            Powerful Features for Every Team
+          <h2 className="text-4xl md:text-[44px] font-bold text-slate-900 mb-6 tracking-tight">
+            Powerful AI features for every team
           </h2>
-          <p className="text-lg text-text-secondary max-w-2xl mx-auto">
-            Everything you need to extract, analyze, and export document data with confidence
+          <p className="text-lg text-slate-500 max-w-2xl mx-auto font-medium leading-relaxed">
+            From OCR to advanced clause detection, our platform handles the complexity so you can focus on what matters.
           </p>
         </motion.div>
 
@@ -96,40 +46,93 @@ export const FeaturesGrid: React.FC = () => {
           variants={containerVariants}
           initial="hidden"
           animate={inView ? 'visible' : 'hidden'}
-          className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
+          className="grid md:grid-cols-2 gap-8"
         >
-          {features.map((feature, index) => {
-            const Icon = feature.icon
-            return (
-              <motion.div
-                key={index}
-                variants={itemVariants}
-                className="bg-white border border-border-color rounded-xl p-6 hover:-translate-y-1 hover:shadow-lg hover:border-violet-primary/30 transition-all duration-200 cursor-pointer group"
-              >
-                {/* Icon */}
-                <div className="mb-4">
-                  <Icon className={`w-10 h-10 ${feature.color}`} />
-                </div>
+          {/* Card 1 */}
+          <motion.div variants={itemVariants} className="bg-slate-50/50 rounded-3xl p-8 border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.02)] flex flex-col justify-between group hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] transition-all">
+            <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 mb-8 h-[200px] flex items-center justify-center relative overflow-hidden">
+               {/* Mockup Visualization for OCR */}
+               <div className="w-full flex items-center justify-center gap-4">
+                  <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 text-center shadow-sm w-32">
+                     <span className="block text-2xl font-bold text-slate-800">99.8%</span>
+                     <span className="text-[10px] uppercase text-slate-400 font-semibold mt-1 block">Success Rate</span>
+                  </div>
+                  <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 text-center shadow-sm w-32">
+                     <span className="block text-2xl font-bold text-slate-800">180+</span>
+                     <span className="text-[10px] uppercase text-slate-400 font-semibold mt-1 block">Docs Processed</span>
+                  </div>
+               </div>
+            </div>
+            <div>
+              <h3 className="text-2xl font-bold text-slate-800 mb-2">OCR+Parsing</h3>
+              <p className="text-slate-500 font-medium">Extract text and structure from any document format with 99.8% accuracy.</p>
+            </div>
+          </motion.div>
 
-                {/* Title & Description */}
-                <h3 className="text-lg font-bold text-text-primary mb-2">
-                  {feature.title}
-                </h3>
-                <p className="text-text-secondary text-sm mb-4">
-                  {feature.description}
-                </p>
+          {/* Card 2 */}
+          <motion.div variants={itemVariants} className="bg-slate-50/50 rounded-3xl p-8 border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.02)] flex flex-col justify-between group hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] transition-all">
+            <div className="bg-white rounded-2xl p-6 border border-slate-100 mb-8 h-[200px] shadow-sm relative overflow-hidden flex flex-col gap-3">
+               {/* Mockup for Clause Detection */}
+               <div className="bg-blue-50/50 rounded-lg p-3 border border-blue-100 flex gap-3 text-sm items-start">
+                  <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center shrink-0">✨</div>
+                  <div>
+                    <span className="font-semibold text-slate-800 block">Smart analysis</span>
+                    <span className="text-slate-500 text-xs">Intelligent parsing of complex legal documents</span>
+                  </div>
+               </div>
+               <div className="bg-emerald-50/50 rounded-lg p-3 border border-emerald-100 flex gap-3 text-sm items-start shadow-sm ml-4">
+                  <div className="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">⚡</div>
+                  <div>
+                    <span className="font-semibold text-slate-800 block">Instant results</span>
+                    <span className="text-slate-500 text-xs">Get clause identification in seconds</span>
+                  </div>
+               </div>
+            </div>
+            <div>
+              <h3 className="text-2xl font-bold text-slate-800 mb-2">Clause Detection</h3>
+              <p className="text-slate-500 font-medium">AI-powered identification of key contract clauses and legal terms.</p>
+            </div>
+          </motion.div>
 
-                {/* Learn More */}
-                <a
-                  href="#"
-                  className="text-violet-primary text-sm font-medium hover:gap-2 inline-flex items-center gap-1 transition-all group-hover:underline"
-                >
-                  Learn more
-                  <span>→</span>
-                </a>
-              </motion.div>
-            )
-          })}
+          {/* Card 3 */}
+          <motion.div variants={itemVariants} className="bg-slate-50/50 rounded-3xl p-8 border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.02)] flex flex-col justify-between group hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] transition-all">
+            <div className="bg-white rounded-2xl p-6 border border-slate-100 mb-8 h-[200px] shadow-sm flex items-center justify-center">
+              {/* Collaboration Mockup */}
+              <div className="w-full max-w-[200px] space-y-3">
+                 <div className="flex -space-x-3">
+                    <div className="w-10 h-10 rounded-full bg-blue-100 border-2 border-white"></div>
+                    <div className="w-10 h-10 rounded-full bg-indigo-100 border-2 border-white"></div>
+                    <div className="w-10 h-10 rounded-full bg-violet-100 border-2 border-white"></div>
+                 </div>
+                 <div className="bg-slate-50 rounded-lg p-3 border border-slate-100 shadow-sm text-center font-medium text-slate-600 text-sm">
+                    Team Sync & Comments
+                 </div>
+              </div>
+            </div>
+            <div>
+              <h3 className="text-2xl font-bold text-slate-800 mb-2">Collaboration</h3>
+              <p className="text-slate-500 font-medium">Real-time team collaboration with comments and visual annotations.</p>
+            </div>
+          </motion.div>
+
+          {/* Card 4 */}
+          <motion.div variants={itemVariants} className="bg-slate-50/50 rounded-3xl p-8 border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.02)] flex flex-col justify-between group hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] transition-all">
+            <div className="bg-white rounded-2xl p-6 border border-slate-100 mb-8 h-[200px] shadow-sm flex flex-col items-center justify-center gap-4">
+              <div className="flex gap-2">
+                 <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-100 to-cyan-100 flex items-center justify-center">
+                   <div className="w-6 h-6 border-4 border-t-blue-500 border-blue-200 rounded-full animate-spin"></div>
+                 </div>
+              </div>
+              <div className="text-center">
+                 <div className="h-2 w-32 bg-slate-100 rounded-full mx-auto mb-2"></div>
+                 <div className="h-2 w-24 bg-slate-100 rounded-full mx-auto"></div>
+              </div>
+            </div>
+            <div>
+              <h3 className="text-2xl font-bold text-slate-800 mb-2">Summary & Risk Score</h3>
+              <p className="text-slate-500 font-medium">Intelligent document summaries with automated risk assessment.</p>
+            </div>
+          </motion.div>
         </motion.div>
       </div>
     </section>

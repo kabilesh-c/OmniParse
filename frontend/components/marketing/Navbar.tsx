@@ -19,58 +19,68 @@ export const Navbar: React.FC = () => {
   }, [])
 
   return (
-    <nav
-      className={`fixed top-0 w-full z-50 transition-all duration-300 ${
-        scrolled
-          ? 'bg-white/80 backdrop-blur-lg border-b border-border-color'
-          : 'bg-transparent'
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-2 font-bold text-2xl">
-          <div className="w-8 h-8 bg-violet-primary rounded-lg" />
-          <span className="text-text-primary">DocuSense</span>
-        </Link>
+    <div className="fixed top-0 w-full z-50 p-4">
+      <nav
+        className={`max-w-7xl mx-auto rounded-full transition-all duration-300 ${
+          scrolled
+            ? 'glass border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.08)] py-2 px-6'
+            : 'bg-transparent py-4 px-6'
+        }`}
+      >
+        <div className="flex items-center justify-between">
+          {/* Logo */}
+          <Link href="/" className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-400 flex items-center justify-center shadow-lg shadow-blue-500/30">
+              <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+              </svg>
+            </div>
+            <span className="font-bold text-xl tracking-tight text-slate-800">DocuMind AI</span>
+          </Link>
 
-        {/* Desktop Menu */}
-        <div className="hidden md:flex items-center gap-8">
-          <a href="#features" className="text-text-secondary hover:text-text-primary transition">
-            Features
-          </a>
-          <a href="#how-it-works" className="text-text-secondary hover:text-text-primary transition">
-            How It Works
-          </a>
-          <a href="#pricing" className="text-text-secondary hover:text-text-primary transition">
-            Pricing
-          </a>
-          <a href="#" className="text-text-secondary hover:text-text-primary transition">
-            Docs
-          </a>
-        </div>
+          {/* Desktop Menu */}
+          <div className="hidden md:flex items-center gap-10">
+            <a href="#features" className="text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors">
+              Features
+            </a>
+            <a href="#how-it-works" className="text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors">
+              How it Works
+            </a>
+            <a href="#pricing" className="text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors">
+              Pricing
+            </a>
+            <a href="#resources" className="text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors">
+              Resources
+            </a>
+          </div>
 
-        {/* CTA Buttons */}
-        <div className="hidden md:flex items-center gap-3">
-          <Link href="/login">
-            <Button variant="ghost" size="md">
+          {/* CTA Buttons */}
+          <div className="hidden md:flex items-center gap-4">
+            <Link href="/login" className="text-sm font-medium text-slate-700 hover:text-slate-900 transition-colors">
               Sign In
-            </Button>
-          </Link>
-          <Link href="/register">
-            <Button variant="primary" size="md">
-              Start Free →
-            </Button>
-          </Link>
-        </div>
+            </Link>
+            <Link href="/register">
+              <button className="bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium py-2.5 px-6 rounded-full transition-all shadow-md hover:shadow-xl hover:-translate-y-0.5 flex items-center justify-center gap-2 group">
+                Sign Up
+                <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              </button>
+            </Link>
+          </div>
 
-        {/* Mobile Menu Button */}
-        <button
-          className="md:hidden p-2"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        >
-          {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
-      </div>
+          {/* Mobile Menu Button */}
+          <button
+            className="md:hidden p-2 text-slate-600 hover:text-slate-900 transition-colors"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
+            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile Menu dropdown */}
+      {/* ... (rest of mobile menu) */}
 
       {/* Mobile Menu */}
       {mobileMenuOpen && (

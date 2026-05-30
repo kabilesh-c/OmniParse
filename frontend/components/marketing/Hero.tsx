@@ -2,142 +2,113 @@
 
 import { motion } from 'framer-motion'
 import Link from 'next/link'
-import { Cloud, ArrowRight, Play } from 'lucide-react'
-import { Button } from '@/components/ui/Button'
-import { Badge } from '@/components/ui/Badge'
+import { Cloud, ArrowRight } from 'lucide-react'
 
 export const Hero: React.FC = () => {
   const containerVariants = {
     hidden: {},
     visible: {
-      transition: {
-        staggerChildren: 0.12,
-        delayChildren: 0.1,
-      },
+      transition: { staggerChildren: 0.1, delayChildren: 0.1 },
     },
   }
 
   const itemVariants = {
-    hidden: { opacity: 0, y: 24 },
+    hidden: { opacity: 0, scale: 0.95, y: 15 },
     visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.6,
-        ease: [0.22, 1, 0.36, 1],
-      },
+      opacity: 1, scale: 1, y: 0,
+      transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
     },
   }
 
   return (
-    <section className="min-h-screen pt-32 pb-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-      {/* Background */}
-      <div className="absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-gradient-to-br from-violet-primary/5 via-transparent to-cyan-accent/5" />
-        <svg className="absolute inset-0 opacity-[0.03]" width="100%" height="100%">
-          <defs>
-            <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" strokeWidth="0.5" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#grid)" />
-        </svg>
-      </div>
+    <section className="min-h-screen pt-36 pb-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-slate-50 flex flex-col items-center">
+      {/* Background blobs */}
+      <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] rounded-full bg-blue-400/20 blur-[120px] mix-blend-multiply pointer-events-none" />
+      <div className="absolute top-[20%] right-[-5%] w-[400px] h-[400px] rounded-full bg-cyan-400/20 blur-[100px] mix-blend-multiply pointer-events-none" />
 
       <motion.div
-        className="max-w-4xl mx-auto"
+        className="max-w-4xl mx-auto w-full flex flex-col items-center relative z-10"
         variants={containerVariants}
         initial="hidden"
         animate="visible"
       >
-        {/* Badge */}
-        <motion.div variants={itemVariants} className="flex justify-center mb-6">
-          <Badge variant="violet" className="animate-pulse-subtle">
-            <span className="text-lg">✦</span>
-            Powered by AI + OCR
-          </Badge>
-        </motion.div>
-
         {/* Headline */}
         <motion.h1
           variants={itemVariants}
-          className="text-5xl sm:text-6xl lg:text-7xl font-bold text-center leading-tight mb-6"
+          className="text-5xl md:text-6xl lg:text-7xl font-bold text-center leading-tight mb-6 text-slate-900 tracking-tight"
         >
-          Upload Documents,
+          Upload documents get
           <br />
-          <span className="bg-gradient-to-r from-violet-primary to-cyan-accent bg-clip-text text-transparent">
-            Get Instant Intelligence
-          </span>
+          instant insights
         </motion.h1>
 
         {/* Subtext */}
         <motion.p
           variants={itemVariants}
-          className="text-lg text-text-secondary text-center max-w-2xl mx-auto mb-8"
+          className="text-lg md:text-xl text-slate-500 text-center max-w-2xl mx-auto mb-10 leading-relaxed font-medium"
         >
-          Upload any document (PDF, JPG, PNG), get structured data extracted in seconds using AI-powered
-          OCR and LLM analysis. No technical knowledge required.
+          Find key clauses, extract data, and collaborate effortlessly. Workflow with enterprise-grade AI that understands context and delivers.
         </motion.p>
 
         {/* CTA Buttons */}
-        <motion.div variants={itemVariants} className="flex flex-col sm:flex-row gap-4 justify-center mb-4">
+        <motion.div variants={itemVariants} className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
           <Link href="/register">
-            <Button variant="primary" size="lg" icon={<ArrowRight size={20} />}>
-              Extract Now — Free
-            </Button>
+            <button className="bg-slate-900 text-white rounded-full px-8 py-3.5 font-medium hover:bg-slate-800 transition-all flex items-center justify-center gap-2 shadow-[0_4px_14px_0_rgba(0,0,0,0.1)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.15)] hover:-translate-y-0.5">
+              Start Free Trial →
+            </button>
           </Link>
-          <Button variant="ghost" size="lg" icon={<Play size={20} />}>
-            Watch Demo
-          </Button>
+          <button className="bg-white text-slate-700 border border-slate-200 rounded-full px-8 py-3.5 font-medium hover:bg-slate-50 transition-all flex items-center justify-center gap-2 hover:-translate-y-0.5 shadow-sm">
+            Book A Demo →
+          </button>
         </motion.div>
-
-        {/* Helper Text */}
-        <motion.p variants={itemVariants} className="text-center text-sm text-text-secondary">
-          No credit card required · 100+ documents/month free
-        </motion.p>
       </motion.div>
 
-      {/* Visual - Upload Zone */}
+      {/* Visual - Premium Upload Component */}
       <motion.div
         variants={itemVariants}
         initial="hidden"
         animate="visible"
-        transition={{ delay: 0.6, duration: 0.6 }}
-        className="mt-20 max-w-3xl mx-auto"
+        transition={{ delay: 0.4, duration: 0.6 }}
+        className="max-w-4xl w-full mx-auto relative z-10"
       >
-        <div className="rounded-3xl overflow-hidden bg-gradient-to-b from-violet-primary/10 to-cyan-accent/5 p-0.5">
-          <div className="bg-white rounded-3xl p-12">
-            {/* Label */}
-            <div className="text-center mb-8">
-              <p className="text-sm font-bold tracking-widest text-violet-primary uppercase">
-                Upload & Analyze Document
-              </p>
-            </div>
+        {/* Outer stylized container (like an envelope/folder) */}
+        <div className="relative pt-4 px-4 pb-0 bg-blue-400 rounded-t-[32px] overflow-hidden shadow-2xl shadow-blue-500/20">
+          <div className="absolute inset-0 bg-gradient-to-b from-blue-400 to-blue-500" />
+          
+          <div className="relative z-10 text-center py-4 rounded-t-[24px]">
+            <span className="text-white/90 text-sm font-bold tracking-widest uppercase">
+              UPLOAD & ORGANIZE DOCUMENT
+            </span>
+          </div>
 
-            {/* Dashed Border Zone */}
-            <div className="border-2 border-dashed border-violet-primary/30 rounded-2xl p-12 text-center">
-              <motion.div
-                animate={{ y: [0, -10, 0] }}
-                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-                className="flex justify-center mb-4"
-              >
-                <Cloud className="w-16 h-16 text-violet-primary opacity-60" />
-              </motion.div>
+          {/* Inner white board */}
+          <div className="relative z-10 bg-slate-50 rounded-t-[24px] p-8 md:p-16 border-t border-x border-white/50 shadow-[0_-10px_40px_rgba(0,0,0,0.1)] flex flex-col items-center min-h-[300px]">
+            
+            <motion.div
+              animate={{ y: [0, -8, 0] }}
+              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+              className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-lg border border-slate-100 mb-6"
+            >
+              <Cloud className="w-8 h-8 text-slate-700" />
+            </motion.div>
 
-              <h3 className="text-xl font-semibold text-text-primary mb-2">
-                Drop your documents here
-              </h3>
-              <p className="text-text-secondary mb-6">
-                PDF, JPG, PNG — up to 10MB
-              </p>
+            <h3 className="text-2xl font-bold text-slate-800 mb-2">
+              Drop your documents here
+            </h3>
+            <p className="text-slate-500 font-medium mb-8">
+              PDF, DOCX, TXT up to 50MB
+            </p>
 
-              <Link href="/register">
-                <Button variant="primary">Browse Files</Button>
-              </Link>
-            </div>
+            <Link href="/register">
+              <button className="bg-blue-400 hover:bg-blue-500 text-white rounded-full px-8 py-3 font-semibold shadow-md shadow-blue-400/30 transition-all hover:shadow-lg hover:-translate-y-0.5">
+                Browse Files
+              </button>
+            </Link>
+
           </div>
         </div>
       </motion.div>
     </section>
   )
+}
 }
